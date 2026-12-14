@@ -1,0 +1,5 @@
+expression DataFolder = "C:\SupplyChain_v5\data\clean" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 7938b379-eea7-4ede-b8ef-ec2d68267108
+
+	annotation PBI_ResultType = Text
+

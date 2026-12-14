@@ -1,0 +1,137 @@
+-- [Sales and Demand]  format: ₹#,0
+Total Sales = SUMX(fact_sales_orders, fact_sales_orders[qty_shipped] * fact_sales_orders[unit_price])
+
+-- [Sales and Demand]  format: ₹#,0
+Lost Sales = SUMX(fact_sales_orders, (fact_sales_orders[qty_ordered] - fact_sales_orders[qty_shipped]) * fact_sales_orders[unit_price])
+
+-- [Sales and Demand]  format: #,0
+Units Ordered = SUM(fact_sales_orders[qty_ordered])
+
+-- [Sales and Demand]  format: #,0
+Units Shipped = SUM(fact_sales_orders[qty_shipped])
+
+-- [Sales and Demand]  format: 0.0%
+Order Fulfilment Rate % = DIVIDE([Units Shipped], [Units Ordered])
+
+-- [Sales and Demand]  format: #,0
+Demand PY = VAR LastSale = CALCULATE(MAX(fact_sales_orders[order_date]), REMOVEFILTERS()) RETURN CALCULATE([Units Ordered], SAMEPERIODLASTYEAR(FILTER(VALUES(dim_date[date_key]), dim_date[date_key] <= LastSale)))
+
+-- [Sales and Demand]  format: 0.0%
+Demand YoY % = IF(HASONEVALUE(dim_date[year]), DIVIDE([Units Ordered] - [Demand PY], [Demand PY]))
+
+-- [Delivery]  format: #,0
+Shipments = COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date])))
+
+-- [Delivery]  format: #,0
+Late Shipments = COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] > fact_sales_orders[promised_date]))
+
+-- [Delivery]  format: 0.0%
+On-Time Delivery % = DIVIDE(COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] <= fact_sales_orders[promised_date])), [Shipments])
+
+-- [Delivery]  format: 0.0%
+OTIF % = DIVIDE(COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] <= fact_sales_orders[promised_date] && fact_sales_orders[qty_shipped] = fact_sales_orders[qty_ordered])), COUNTROWS(fact_sales_orders))
+
+-- [Delivery]  format: #,0.0
+Avg Delay Days (Late Only) = AVERAGEX(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] > fact_sales_orders[promised_date]), DATEDIFF(fact_sales_orders[promised_date], fact_sales_orders[delivered_date], DAY))
+
+-- [Delivery]  format: ₹#,0.00
+Freight per Case = DIVIDE(SUM(fact_sales_orders[freight_cost]), [Units Shipped])
+
+-- [Inventory]  format: #,0
+Inventory Level (Cases) = CALCULATE(SUM(fact_inventory_daily[on_hand_qty]), LASTDATE(fact_inventory_daily[snapshot_date]))
+
+-- [Inventory]  format: ₹#,0
+Inventory Value = CALCULATE(SUM(fact_inventory_daily[inventory_value]), LASTDATE(fact_inventory_daily[snapshot_date]))
+
+-- [Inventory]  format: #,0
+Safety Stock (Cases) = CALCULATE(SUM(fact_inventory_daily[safety_stock_qty]), LASTDATE(fact_inventory_daily[snapshot_date]))
+
+-- [Inventory]  format: #,0.0
+Days of Cover = DIVIDE([Inventory Level (Cases)], CALCULATE(SUM(fact_inventory_daily[avg_daily_demand_28d]), LASTDATE(fact_inventory_daily[snapshot_date])))
+
+-- [Inventory]  format: 0.0%
+Stockout Rate % = DIVIDE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] = 0)) + 0, COUNTROWS(fact_inventory_daily))
+
+-- [Inventory]  format: #,0
+Stockout Locations = CALCULATE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] = 0)), LASTDATE(fact_inventory_daily[snapshot_date])) + 0
+
+-- [Inventory]  format: #,0
+Low Stock Locations = CALCULATE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] > 0 && fact_inventory_daily[on_hand_qty] <= fact_inventory_daily[safety_stock_qty])), LASTDATE(fact_inventory_daily[snapshot_date])) + 0
+
+-- [Inventory]  format: #,0
+Excess Stock Locations = CALCULATE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] > fact_inventory_daily[safety_stock_qty] && fact_inventory_daily[on_hand_qty] > 20 * fact_inventory_daily[avg_daily_demand_28d])), LASTDATE(fact_inventory_daily[snapshot_date])) + 0
+
+-- [Production]  format: #,0
+Planned Production = CALCULATE(SUM(fact_production[planned_qty]), FILTER(fact_production, NOT ISBLANK(fact_production[actual_qty])))
+
+-- [Production]  format: #,0
+Actual Production = SUM(fact_production[actual_qty])
+
+-- [Production]  format: #,0
+Production Variance = [Actual Production] - [Planned Production]
+
+-- [Production]  format: 0.0%
+Production Variance % = DIVIDE([Production Variance], [Planned Production])
+
+-- [Production]  format: 0.0%
+Production Attainment % = DIVIDE([Actual Production], [Planned Production])
+
+-- [Planning]  format: #,0
+Forecast Demand = SUM(fact_forecast[forecast_qty])
+
+-- [Planning]  format: #,0
+Plan Forecast (Nov) = SUM(fact_production_plan[forecast_qty])
+
+-- [Planning]  format: #,0
+Plan Stock on Hand = SUM(fact_production_plan[on_hand_qty])
+
+-- [Planning]  format: #,0
+Plan Open Production = SUM(fact_production_plan[open_production_qty])
+
+-- [Planning]  format: #,0
+Suggested Production (Nov) = SUM(fact_production_plan[suggested_production_qty])
+
+-- [Delivery]  format: #,0.00
+Avg Delivery Days = AVERAGEX(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date])), DATEDIFF(fact_sales_orders[order_date], fact_sales_orders[delivered_date], DAY))
+
+-- [Delivery]  format: 0.0%
+Late Delivery Rate % = DIVIDE([Late Shipments], [Shipments])
+
+-- [Inventory]  format: 0.00
+Cover Ratio = DIVIDE([Inventory Level (Cases)], [Safety Stock (Cases)])
+
+-- [Inventory]  format: General
+Cover Level = IF(NOT ISBLANK([Cover Ratio]), VAR n = MIN(8, ROUND([Cover Ratio] * 3, 0)) RETURN REPT("■", n) & REPT("□", 8 - n))
+
+-- [Inventory]  format: General
+Stock Status = IF(NOT ISBLANK([Inventory Level (Cases)]), IF([Stockout Locations] > 0, "🔴 CRIT", IF([Low Stock Locations] > 0, "🟡 LOW", "🟢 OK")))
+
+-- [Comparisons]  format: General
+OTIF MoM = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+OTIF YoY = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Fulfilment MoM = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Fulfilment YoY = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Delivery Days MoM = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 1, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " days " & IF(Diff * -1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Delivery Days YoY = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 1, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " days " & IF(Diff * -1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Stockout MoM = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * -1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Stockout YoY = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * -1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Attainment MoM = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+
+-- [Comparisons]  format: General
+Attainment YoY = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))

@@ -1,0 +1,40 @@
+table dim_customer
+	lineageTag: 1b08ff65-b0c1-5e5e-b985-6db37849bf38
+
+	column customer_id
+		dataType: int64
+		lineageTag: 602b1edb-26fc-5094-b25e-cb1b7de89094
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_name
+		dataType: string
+		lineageTag: 2e710a98-562b-548e-9319-07bbf70ddd71
+		summarizeBy: none
+		sourceColumn: customer_name
+
+	column customer_region
+		dataType: string
+		lineageTag: aa567b29-34af-56d8-a311-61f013be4d7e
+		summarizeBy: none
+		sourceColumn: customer_region
+
+	column channel
+		dataType: string
+		lineageTag: 5e1d93b5-a7c6-5d24-b75e-4cf265910169
+		summarizeBy: none
+		sourceColumn: channel
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "supplychain", [CreateNavigationProperties=false]),
+				    Data = Source{[Schema="scm2", Item="dim_customer"]}[Data]
+				in
+				    Data
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

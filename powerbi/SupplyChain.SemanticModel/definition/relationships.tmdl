@@ -1,0 +1,68 @@
+relationship 4713bd7f-b7d8-54d7-a1c0-4899352f76c8
+	fromColumn: fact_sales_orders.order_date
+	toColumn: dim_date.date_key
+
+relationship c2586a4e-ce50-581f-8d20-4bf4d8f8255e
+	fromColumn: fact_sales_orders.product_id
+	toColumn: dim_product.product_id
+
+relationship 0d8e5645-ec4f-59cf-bae0-3874a039ebec
+	fromColumn: fact_sales_orders.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship b4bd3c9d-7cdc-5c97-957a-fff974881976
+	fromColumn: fact_production.plan_date
+	toColumn: dim_date.date_key
+
+relationship f07e30d5-ee6a-5b27-934a-4702e4e4f7b1
+	fromColumn: fact_production.product_id
+	toColumn: dim_product.product_id
+
+relationship 55df59fd-97ca-553c-9397-0757d1d678e0
+	fromColumn: fact_production.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship 04341aba-e5ce-5749-9e4b-566025a0c789
+	fromColumn: fact_inventory_daily.snapshot_date
+	toColumn: dim_date.date_key
+
+relationship b5fd1a5e-6ec0-51f1-9bc6-35e838a33127
+	fromColumn: fact_inventory_daily.product_id
+	toColumn: dim_product.product_id
+
+relationship 72804176-472e-5c0a-9657-340347e9b31c
+	fromColumn: fact_inventory_daily.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship 5f3dd25f-2f7e-5bd0-beba-a0ad4d14d518
+	fromColumn: fact_forecast.forecast_month
+	toColumn: dim_date.date_key
+
+relationship 10875a43-0da2-5c6f-bcfc-035ed082be4a
+	fromColumn: fact_forecast.product_id
+	toColumn: dim_product.product_id
+
+relationship 99651ad5-fee0-577d-a8ed-fcb1298ba407
+	fromColumn: fact_forecast.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship 4472a0de-f275-5f2e-869c-b63ce6f621e9
+	fromColumn: fact_production_plan.forecast_month
+	toColumn: dim_date.date_key
+
+relationship beaab3c4-d16e-576b-91df-e96b2d03f372
+	fromColumn: fact_production_plan.product_id
+	toColumn: dim_product.product_id
+
+relationship 7e4c9243-71aa-51b3-aa37-0e79ff1bf1e7
+	fromColumn: fact_production_plan.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship d1d64210-e65e-5252-9df7-80290a1e995f
+	fromColumn: fact_sales_orders.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship 9aeabe68-798f-5ecf-81b1-221aa50e1386
+	fromColumn: fact_production.plant_id
+	toColumn: dim_plant.plant_id
+

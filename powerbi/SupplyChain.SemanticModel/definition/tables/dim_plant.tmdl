@@ -1,0 +1,28 @@
+table dim_plant
+	lineageTag: f122e5be-cbf0-57cb-ae4d-6d5f547d01b5
+
+	column plant_id
+		dataType: int64
+		lineageTag: 10e96190-3a7f-5cc2-9912-52eb93c8def5
+		summarizeBy: none
+		sourceColumn: plant_id
+
+	column plant_name
+		dataType: string
+		lineageTag: 68317873-1f5b-5f30-9f19-4243247b8dcc
+		summarizeBy: none
+		sourceColumn: plant_name
+
+	partition dim_plant = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "supplychain", [CreateNavigationProperties=false]),
+				    Data = Source{[Schema="scm2", Item="dim_plant"]}[Data]
+				in
+				    Data
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

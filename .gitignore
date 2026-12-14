@@ -1,0 +1,6 @@
+**/.pbi/
+__pycache__/
+*.pbix
+docs/PEPSICO_INTERVIEW.md
+docs/RESUME_BULLETS.md
+FIX_NOTES.txt

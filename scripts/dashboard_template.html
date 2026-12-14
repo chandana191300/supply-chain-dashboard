@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Beverage Supply Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#e5e9f0;font:12px 'Segoe UI',Inter,Arial,sans-serif;color:#17213a;overflow-x:hidden}
+#app{width:1440px;height:810px;position:relative;background:#f5f7fb;transform-origin:0 0}
+aside{position:absolute;left:0;top:0;width:180px;height:810px;background:#172238;color:#fff;padding:18px 14px}
+aside h4{font-size:11px;letter-spacing:.04em;border-bottom:1px solid #3a4763;padding-bottom:6px;margin:16px 0 10px}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;color:#c6cee0;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit}
+nav button.on{background:#fff;color:#172238;font-weight:700}
+label{display:block;margin:10px 0 4px}select,.reset{width:100%;padding:6px;border-radius:5px;border:0;font:inherit}.reset{margin-top:16px;cursor:pointer;background:#2c3a59;color:#fff}
+.note{position:absolute;bottom:14px;left:14px;right:14px;font-size:10px;color:#9aa6bf;line-height:1.5}
+header{position:absolute;left:194px;top:10px;width:1232px;height:62px;background:#fff;border:1px solid #e2e7f0;border-radius:12px;text-align:center;padding-top:7px}
+header h1{font-size:23px}header p{color:#5d6881;font-size:13px}
+.kpi,.panel{position:absolute;background:#fff;border:1px solid #e2e7f0;border-radius:12px;box-shadow:0 2px 6px #1722380d}
+.kpi{top:82px;width:238px;height:112px;padding:10px 14px}.kpi b{display:block;font-size:30px;margin:2px 0 4px}
+.kpi .ico{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#172238;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.row{display:flex;justify-content:space-between;color:#5d6881;font-size:11px;line-height:17px}.good{color:#0d8a5f}.bad{color:#c93636}
+.panel{padding:12px 14px}.panel h3{font-size:14px}.panel small{color:#6b758d}
+table{width:100%;border-collapse:collapse;margin-top:8px}th{text-align:right;color:#34507f;font-size:11px;padding:5px 4px;border-bottom:1px solid #dde3ee}td{text-align:right;padding:8px 4px;border-bottom:1px solid #eef1f7}th:first-child,td:first-child{text-align:left}
+.blk{display:inline-block;width:9px;height:11px;margin-left:2px;background:#e8ebf2}
+.tag{display:inline-block;min-width:52px;text-align:center;border-radius:4px;padding:2px 5px;font-weight:700;font-size:10px}
+.CRIT{background:#fde3e3;color:#b42318}.LOW{background:#fff1cc;color:#9a6700}.OK{background:#dcf5e9;color:#0d7a53}
+.alert{margin-top:10px;background:#fff8e6;color:#8a5a00;border-radius:6px;padding:8px;font-weight:600}
+svg{display:block}svg text{font-size:10px;fill:#4e5972}
+.stat{position:absolute;right:12px;width:105px;text-align:center;color:#6b758d}.stat b{display:block;font-size:17px;color:#17213a}
+.view{display:none}.view.on{display:block}
+</style></head><body><div id="app">
+<aside><h3>BEVERAGE SUPPLY<br><span style="font-weight:400;font-size:10px;letter-spacing:.2em">CONTROL TOWER</span></h3>
+<h4>Dashboards</h4><nav><button class="on" data-v="v1">&#9638; Overview</button><button data-v="v2">&#9635; Inventory</button><button data-v="v3">&#9650; Planning</button></nav>
+<h4>Filters</h4><label for="fy">Year</label><select id="fy"></select><label for="fc">Category</label><select id="fc"></select><label for="fr">Region</label><select id="fr"></select>
+<button class="reset" id="reset">Reset filters</button>
+<div class="note">Synthetic data. Fictional products.<br>Data to 31 Oct 2026.<br>Browser prototype, not Power BI.</div></aside>
+<header><h1>Supply Chain Analytics</h1><p>Inventory · Demand · Delivery · Production</p></header>
+<div id="kpis"></div>
+<section class="view on" id="v1">
+ <div class="panel" style="left:194px;top:204px;width:735px;height:310px"><h3>Seasonal Demand and Stockout Rate</h3><small>Cases ordered (area, left) · stockout rate (dashed, right) · shaded = Apr–Jun</small><div id="c1"></div><div id="s1"></div></div>
+ <div class="panel" style="left:939px;top:204px;width:487px;height:310px"><h3>Inventory Health by Warehouse</h3><small id="asof"></small><div id="wh"></div></div>
+ <div class="panel" style="left:194px;top:524px;width:360px;height:276px"><h3>Production Attainment by Plant</h3><small>Actual / planned, completed batches · line = 95% target</small><div id="c2"></div></div>
+ <div class="panel" style="left:564px;top:524px;width:495px;height:276px"><h3>Late Delivery Rate %</h3><small>Monthly share of shipments delivered late</small><div id="c3"></div></div>
+ <div class="panel" style="left:1069px;top:524px;width:357px;height:276px"><h3>Delay Reasons</h3><small>Share of late shipments</small><div id="c4"></div></div>
+</section>
+<section class="view" id="v2"><div class="panel" style="left:194px;top:204px;width:1232px;height:596px"><h3>Stock Position by Product and Warehouse</h3><small>Latest day in selection, lowest cover first (top 15)</small><div id="inv"></div></div></section>
+<section class="view" id="v3"><div class="panel" style="left:194px;top:204px;width:1232px;height:596px"><h3>November 2026 Production Suggestion (cases)</h3><small>Calculated per warehouse as forecast + safety stock − on hand − open production, floor 0, then summed. Year filter does not apply.</small><div id="plan"></div></div></section>
+</div>
+<script>
+const D=/*DATA*/null, $=i=>document.getElementById(i), sum=(a,k)=>a.reduce((t,r)=>t+r[k],0), div=(a,b)=>b?a/b:null;
+const fmt=(v,d=1)=>v==null?'n/a':v.toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '), mname=m=>MN[+m.slice(5)-1]+' '+m.slice(2,4);
+const prod=Object.fromEntries(D.products.map(p=>[p.id,p])), wh=Object.fromEntries(D.warehouses.map(w=>[w.id,w]));
+function opts(el,list){el.innerHTML=['All',...list].map(x=>`<option>${x}</option>`).join('')}
+opts($('fy'),['2025','2026']);opts($('fc'),[...new Set(D.products.map(p=>p.cat))]);opts($('fr'),D.warehouses.map(w=>w.region));
+const dimOK=r=>($('fc').value=='All'||prod[r.p].cat==$('fc').value)&&($('fr').value=='All'||wh[r.w].region==$('fr').value);
+const K=[['OTIF %','OT',(s)=>100*div(sum(s,'otif'),sum(s,'lines')),'%',1,'s'],
+['Order Fulfilment %','OF',s=>100*div(sum(s,'ship'),sum(s,'ord')),'%',1,'s'],
+['Avg Delivery Days','DD',s=>div(sum(s,'ddays'),sum(s,'shipments')),'',-1,'s'],
+['Stockout Rate %','SO',s=>100*div(sum(s,'zero'),sum(s,'days')),'%',-1,'i'],
+['Production Attainment %','PA',s=>100*div(sum(s,'act'),sum(s,'plan')),'%',1,'p']];
+function delta(cur,old,dir,unit){if(cur==null||old==null)return '<span>n/a</span>';const d=cur-old;if(Math.abs(d)<.005)return '<span>no change</span>';
+ return `<span class="${d*dir>0?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),unit?1:2)} ${unit?'pts':'days'}</span>`}
+function chart(w,h,months,series,o){const L=44,R=o.r?38:24,T=14,B=30,X=i=>L+(months.length<2?0:i*(w-L-R)/(months.length-1));
+ let g=`<svg width="${w}" height="${h}" role="img">`;
+ months.forEach((m,i)=>{if(o.band&&['04','05','06'].includes(m.slice(5)))g+=`<rect x="${X(i)-(w-L-R)/months.length/2}" y="${T}" width="${(w-L-R)/months.length}" height="${h-T-B}" fill="#fff3d6"/>`;
+  if(months.length<13||i%3==0)g+=`<text x="${X(i)}" y="${h-12}" text-anchor="middle">${mname(m)}</text>`});
+ series.forEach((s,n)=>{const max=Math.max(...s.v,.0001)*1.15,Y=v=>T+(h-T-B)*(1-v/max);
+  for(let k=0;k<=3;k++){const v=max*k/3;if(n==0)g+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#edf0f6"/>`;g+=`<text x="${n?w-R+5:L-5}" y="${Y(v)+3}" text-anchor="${n?'start':'end'}">${s.f(v)}</text>`}
+  const pts=s.v.map((v,i)=>X(i)+','+Y(v)).join(' ');if(s.area)g+=`<polygon points="${L},${h-B} ${pts} ${X(s.v.length-1)},${h-B}" fill="${s.c}" opacity=".12"/>`;
+  g+=`<polyline points="${pts}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="5 3"':''}/>`+s.v.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" fill="${s.c}"><title>${mname(months[i])}: ${s.f(v)}</title></circle>`).join('')});
+ return g+'</svg>'}
+function bars(rows,w,max,target){const gap=Math.min(52,200/rows.length);let g=`<svg width="${w}" height="215">`;
+ if(target){const x=112+(w-175)*target/max;g+=`<line x1="${x}" x2="${x}" y1="6" y2="${14+rows.length*gap}" stroke="#e0a100" stroke-width="2" stroke-dasharray="4 3"/>`}
+ rows.forEach((r,i)=>{const y=14+i*gap,len=(w-175)*r.v/max;g+=`<text x="105" y="${y+13}" text-anchor="end">${r.n}</text><rect x="112" y="${y}" width="${len}" height="18" rx="3" fill="${r.c}"/><text x="${118+len}" y="${y+13}" style="font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px">${fmt(r.v)}%</text>`});
+ return g+'</svg>'}
+function render(){
+ const y=$('fy').value, base={s:D.sales.filter(dimOK),i:D.inv.filter(dimOK),p:D.production.filter(dimOK)};
+ const inY=r=>y=='All'||r.m.startsWith(y), S=base.s.filter(inY),I=base.i.filter(inY),P=base.p.filter(inY);
+ const months=[...new Set(S.map(r=>r.m))].sort(), last=months.at(-1);
+ const shift=(m,n)=>{const t=+m.slice(0,4)*12+ +m.slice(5)-1+n;return Math.floor(t/12)+'-'+String(t%12+1).padStart(2,'0')};
+ $('kpis').innerHTML=K.map(([name,ic,f,u,dir,src],n)=>{const all={s:S,i:I,p:P}[src],at=m=>{const a=base[src].filter(r=>r.m==m);return a.length?f(a):null};
+  return `<div class="kpi" style="left:${194+n*248.5}px"><span>${name}</span><div class="ico">${ic}</div><b>${fmt(f(all),u?1:2)}${u}</b>
+  <div class="row"><span>${mname(last)} vs prior month</span>${delta(at(last),at(shift(last,-1)),dir,u)}</div><div class="row"><span>${mname(last)} vs last year</span>${delta(at(last),at(shift(last,-12)),dir,u)}</div></div>`}).join('');
+ const by=(a,m)=>a.filter(r=>r.m==m);
+ $('c1').innerHTML=chart(600,250,months,[{v:months.map(m=>sum(by(S,m),'ord')),c:'#0f9f8f',area:1,f:v=>fmt(v/1000,0)+'K'},{v:months.map(m=>100*div(sum(by(I,m),'zero'),sum(by(I,m),'days'))),c:'#3b72d9',dash:1,f:v=>fmt(v)+'%'}],{r:1,band:1});
+ const nov=sum(D.plan.filter(dimOK),'forecast');
+ $('s1').innerHTML=[['Lost Sales','₹'+fmt(sum(S,'lost')/1e5)+' L'],['Stockout Days',fmt(sum(I,'zero'),0)],['Nov 26 Forecast',fmt(nov,0)]].map((a,i)=>`<div class="stat" style="top:${80+i*70}px">${a[0]}<b>${a[1]}</b></div>`).join('');
+ const lm=[...new Set(I.map(r=>r.m))].sort().at(-1), L=I.filter(r=>r.m==lm);
+ $('asof').textContent='Closing stock, '+mname(lm)+' month end · cover = stock ÷ safety stock';
+ const st=r=>r.stock==0?'CRIT':r.stock<=r.safety?'LOW':'OK';
+ const W=D.warehouses.map(w=>{const a=L.filter(r=>r.w==w.id);if(!a.length)return null;const z=a.filter(r=>st(r)=='CRIT').length,l=a.filter(r=>st(r)=='LOW').length;
+  return {n:w.name,stock:sum(a,'stock'),ratio:div(sum(a,'stock'),sum(a,'safety')),z,l,s:z?'CRIT':l?'LOW':'OK'}}).filter(Boolean).sort((a,b)=>a.ratio-b.ratio);
+ const blocks=r=>{const n=Math.min(8,Math.round(r.ratio*3)),c={CRIT:'#d64545',LOW:'#eda100',OK:'#12a070'}[r.s];return Array.from({length:8},(_,i)=>`<i class="blk" style="${i<n?'background:'+c:''}"></i>`).join('')};
+ $('wh').innerHTML='<table><tr><th>Warehouse</th><th>Stock</th><th>Cover level</th><th>Ratio</th><th>Out / Low</th><th>Status</th></tr>'+W.map(r=>`<tr><td>${r.n}</td><td>${fmt(r.stock,0)}</td><td>${blocks(r)}</td><td>${fmt(r.ratio,2)}</td><td>${r.z} / ${r.l}</td><td><span class="tag ${r.s}">${r.s}</span></td></tr>`).join('')+`</table><div class="alert">⚠ ${sum(W,'z')} stockout and ${sum(W,'l')} low-stock product positions. A healthy total can hide a shortage.</div><p style="margin-top:8px;color:#6b758d">CRIT: any product at zero. LOW: any product at or below safety stock.</p>`;
+ const pl=D.plants.map(x=>{const a=P.filter(r=>r.plant==x.id);if(!a.length)return null;const v=100*sum(a,'act')/sum(a,'plan');return {n:x.name,v,c:v<95?'#c93636':'#0f9f8f'}}).filter(Boolean).sort((a,b)=>a.v-b.v);
+ $('c2').innerHTML=bars(pl,332,100,95);
+ const late=months.map(m=>100*div(sum(by(S,m),'late'),sum(by(S,m),'shipments'))),pk=Math.max(...late);
+ $('c3').innerHTML=chart(465,185,months,[{v:late,c:'#d9534f',area:1,f:v=>fmt(v)+'%'}],{})+`<div style="display:flex;justify-content:space-around;text-align:center;border-top:1px solid #eef1f7;padding-top:6px"><span>Peak (${mname(months[late.indexOf(pk)])})<br><b class="bad">${fmt(pk)}%</b></span><span>Latest (${mname(last)})<br><b>${fmt(late.at(-1))}%</b></span><span>Selection<br><b>${fmt(100*div(sum(S,'late'),sum(S,'shipments')))}%</b></span></div>`;
+ const reasons=D.reasons.map(n=>({n,c:'#3b72d9',v:100*div(S.reduce((t,r)=>t+(r.why[n]||0),0),sum(S,'late'))})).sort((a,b)=>b.v-a.v);
+ $('c4').innerHTML=bars(reasons,330,Math.max(...reasons.map(r=>r.v)));
+ $('inv').innerHTML='<table><tr><th>Product</th><th>Warehouse</th><th>On hand</th><th>Safety stock</th><th>Status</th></tr>'+[...L].sort((a,b)=>div(a.stock,a.safety)-div(b.stock,b.safety)).slice(0,15).map(r=>`<tr><td>${prod[r.p].name}</td><td>${wh[r.w].name}</td><td>${fmt(r.stock,0)}</td><td>${fmt(r.safety,0)}</td><td><span class="tag ${st(r)}">${st(r)}</span></td></tr>`).join('')+'</table>';
+ const Q=D.products.map(p=>{const a=D.plan.filter(r=>r.p==p.id&&dimOK(r));return a.length?{n:p.name,...Object.fromEntries(['forecast','safety','stock','open','make'].map(k=>[k,sum(a,k)]))}:null}).filter(Boolean).sort((a,b)=>b.make-a.make);
+ $('plan').innerHTML='<table><tr><th>Product</th><th>Forecast</th><th>Safety stock</th><th>On hand</th><th>Open production</th><th>Suggested production</th></tr>'+Q.map(r=>`<tr><td>${r.n}</td>${['forecast','safety','stock','open'].map(k=>`<td>${fmt(r[k],0)}</td>`).join('')}<td><b>${fmt(r.make,0)}</b></td></tr>`).join('')+`<tr><td><b>Total</b></td>${['forecast','safety','stock','open','make'].map(k=>`<td><b>${fmt(sum(Q,k),0)}</b></td>`).join('')}</tr></table>`;
+}
+document.querySelectorAll('select').forEach(e=>e.onchange=render);
+$('reset').onclick=()=>{document.querySelectorAll('select').forEach(e=>e.value='All');render()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.view').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.v).classList.add('on')});
+function fit(){const k=Math.min(innerWidth/1440,Math.max(innerHeight/810,.6));$('app').style.transform=`scale(${k})`;document.body.style.height=810*k+'px'}
+addEventListener('resize',fit);fit();render();
+</script></body></html>

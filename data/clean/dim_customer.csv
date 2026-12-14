@@ -1,0 +1,161 @@
+customer_id,customer_name,customer_region,channel
+1,Customer 001,West,General Trade
+2,Customer 002,North,Modern Trade
+3,Customer 003,South,Distributor
+4,Customer 004,East,General Trade
+5,Customer 005,West,Modern Trade
+6,Customer 006,North,General Trade
+7,Customer 007,South,Distributor
+8,Customer 008,East,Modern Trade
+9,Customer 009,West,Modern Trade
+10,Customer 010,North,Modern Trade
+11,Customer 011,South,General Trade
+12,Customer 012,East,Food Service
+13,Customer 013,West,Food Service
+14,Customer 014,North,Distributor
+15,Customer 015,South,Food Service
+16,Customer 016,East,Food Service
+17,Customer 017,West,Distributor
+18,Customer 018,North,Distributor
+19,Customer 019,South,General Trade
+20,Customer 020,East,General Trade
+21,Customer 021,West,General Trade
+22,Customer 022,North,Modern Trade
+23,Customer 023,South,Distributor
+24,Customer 024,East,Food Service
+25,Customer 025,West,Distributor
+26,Customer 026,North,Food Service
+27,Customer 027,South,Distributor
+28,Customer 028,East,Modern Trade
+29,Customer 029,West,Modern Trade
+30,Customer 030,North,Food Service
+31,Customer 031,South,General Trade
+32,Customer 032,East,Distributor
+33,Customer 033,West,General Trade
+34,Customer 034,North,Food Service
+35,Customer 035,South,Food Service
+36,Customer 036,East,Modern Trade
+37,Customer 037,West,Modern Trade
+38,Customer 038,North,Distributor
+39,Customer 039,South,Distributor
+40,Customer 040,East,Distributor
+41,Customer 041,West,Food Service
+42,Customer 042,North,Food Service
+43,Customer 043,South,Modern Trade
+44,Customer 044,East,Modern Trade
+45,Customer 045,West,Distributor
+46,Customer 046,North,Food Service
+47,Customer 047,South,Modern Trade
+48,Customer 048,East,Modern Trade
+49,Customer 049,West,Distributor
+50,Customer 050,North,Food Service
+51,Customer 051,South,Distributor
+52,Customer 052,East,Food Service
+53,Customer 053,West,Distributor
+54,Customer 054,North,Modern Trade
+55,Customer 055,South,Food Service
+56,Customer 056,East,Distributor
+57,Customer 057,West,General Trade
+58,Customer 058,North,Modern Trade
+59,Customer 059,South,Food Service
+60,Customer 060,East,Modern Trade
+61,Customer 061,West,General Trade
+62,Customer 062,North,Distributor
+63,Customer 063,South,General Trade
+64,Customer 064,East,General Trade
+65,Customer 065,West,Food Service
+66,Customer 066,North,Food Service
+67,Customer 067,South,Food Service
+68,Customer 068,East,Modern Trade
+69,Customer 069,West,General Trade
+70,Customer 070,North,Food Service
+71,Customer 071,South,Food Service
+72,Customer 072,East,Distributor
+73,Customer 073,West,General Trade
+74,Customer 074,North,Food Service
+75,Customer 075,South,Distributor
+76,Customer 076,East,Food Service
+77,Customer 077,West,Distributor
+78,Customer 078,North,Food Service
+79,Customer 079,South,General Trade
+80,Customer 080,East,General Trade
+81,Customer 081,West,Modern Trade
+82,Customer 082,North,General Trade
+83,Customer 083,South,General Trade
+84,Customer 084,East,General Trade
+85,Customer 085,West,General Trade
+86,Customer 086,North,Modern Trade
+87,Customer 087,South,Food Service
+88,Customer 088,East,General Trade
+89,Customer 089,West,Distributor
+90,Customer 090,North,Distributor
+91,Customer 091,South,Modern Trade
+92,Customer 092,East,General Trade
+93,Customer 093,West,Food Service
+94,Customer 094,North,Distributor
+95,Customer 095,South,Distributor
+96,Customer 096,East,General Trade
+97,Customer 097,West,Modern Trade
+98,Customer 098,North,Food Service
+99,Customer 099,South,Food Service
+100,Customer 100,East,Food Service
+101,Customer 101,West,Food Service
+102,Customer 102,North,Food Service
+103,Customer 103,South,Modern Trade
+104,Customer 104,East,Food Service
+105,Customer 105,West,Food Service
+106,Customer 106,North,Modern Trade
+107,Customer 107,South,General Trade
+108,Customer 108,East,Modern Trade
+109,Customer 109,West,General Trade
+110,Customer 110,North,Food Service
+111,Customer 111,South,General Trade
+112,Customer 112,East,Modern Trade
+113,Customer 113,West,Distributor
+114,Customer 114,North,Modern Trade
+115,Customer 115,South,Modern Trade
+116,Customer 116,East,Modern Trade
+117,Customer 117,West,General Trade
+118,Customer 118,North,Modern Trade
+119,Customer 119,South,Distributor
+120,Customer 120,East,Modern Trade
+121,Customer 121,West,Modern Trade
+122,Customer 122,North,General Trade
+123,Customer 123,South,Food Service
+124,Customer 124,East,General Trade
+125,Customer 125,West,Distributor
+126,Customer 126,North,Distributor
+127,Customer 127,South,Distributor
+128,Customer 128,East,Food Service
+129,Customer 129,West,Modern Trade
+130,Customer 130,North,Modern Trade
+131,Customer 131,South,Food Service
+132,Customer 132,East,Food Service
+133,Customer 133,West,Food Service
+134,Customer 134,North,Food Service
+135,Customer 135,South,Distributor
+136,Customer 136,East,Modern Trade
+137,Customer 137,West,General Trade
+138,Customer 138,North,Modern Trade
+139,Customer 139,South,Distributor
+140,Customer 140,East,Distributor
+141,Customer 141,West,Food Service
+142,Customer 142,North,General Trade
+143,Customer 143,South,Modern Trade
+144,Customer 144,East,General Trade
+145,Customer 145,West,Distributor
+146,Customer 146,North,General Trade
+147,Customer 147,South,Modern Trade
+148,Customer 148,East,Distributor
+149,Customer 149,West,Modern Trade
+150,Customer 150,North,Distributor
+151,Customer 151,South,Distributor
+152,Customer 152,East,General Trade
+153,Customer 153,West,Distributor
+154,Customer 154,North,General Trade
+155,Customer 155,South,Distributor
+156,Customer 156,East,General Trade
+157,Customer 157,West,General Trade
+158,Customer 158,North,General Trade
+159,Customer 159,South,Food Service
+160,Customer 160,East,General Trade

@@ -1,0 +1,11 @@
+SET search_path TO scm2;
+\copy dim_date FROM 'data/clean/dim_date.csv' WITH (FORMAT csv, HEADER true)
+\copy dim_product FROM 'data/clean/dim_product.csv' WITH (FORMAT csv, HEADER true)
+\copy dim_plant FROM 'data/clean/dim_plant.csv' WITH (FORMAT csv, HEADER true)
+\copy dim_warehouse FROM 'data/clean/dim_warehouse.csv' WITH (FORMAT csv, HEADER true)
+\copy dim_customer FROM 'data/clean/dim_customer.csv' WITH (FORMAT csv, HEADER true)
+\copy fact_sales_orders FROM 'data/clean/fact_sales_orders.csv' WITH (FORMAT csv, HEADER true)
+\copy fact_production FROM 'data/clean/fact_production.csv' WITH (FORMAT csv, HEADER true)
+\copy fact_inventory_daily FROM 'data/clean/fact_inventory_daily.csv' WITH (FORMAT csv, HEADER true)
+\copy fact_forecast FROM 'data/clean/fact_forecast.csv' WITH (FORMAT csv, HEADER true)
+\copy fact_production_plan FROM 'data/clean/fact_production_plan.csv' WITH (FORMAT csv, HEADER true)

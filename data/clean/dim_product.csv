@@ -1,0 +1,13 @@
+product_id,product_name,brand_line,category,pack_size,unit_cost,unit_price
+1,Classic Cola 250 ml,Classic Cola,Carbonated,250 ml,324.19,404.31
+2,Classic Cola 1.25 L,Classic Cola,Carbonated,1.25 L,452.22,557.6
+3,Lemon Lime Fizz 250 ml,Lemon Lime Fizz,Carbonated,250 ml,331.18,425.84
+4,Lemon Lime Fizz 1.25 L,Lemon Lime Fizz,Carbonated,1.25 L,425.81,558.38
+5,Citrus Charge 250 ml,Citrus Charge,Carbonated,250 ml,314.74,408.55
+6,Citrus Charge 1.25 L,Citrus Charge,Carbonated,1.25 L,426.34,527.1
+7,Orange Burst 250 ml,Orange Burst,Carbonated,250 ml,327.51,448.31
+8,Orange Burst 1.25 L,Orange Burst,Carbonated,1.25 L,428.74,540.29
+9,Mango Drink 250 ml,Mango Drink,Juice Drink,250 ml,394.97,549.24
+10,Mango Drink 1.25 L,Mango Drink,Juice Drink,1.25 L,530.56,685.17
+11,Packaged Water 250 ml,Packaged Water,Water,250 ml,188.57,231.64
+12,Packaged Water 1.25 L,Packaged Water,Water,1.25 L,251.71,320.21

@@ -1,0 +1,67 @@
+table fact_production_plan
+	lineageTag: 60f2b87e-ae85-5baa-a0e0-8d7b6373a3f2
+
+	column forecast_month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1d0897ec-0297-5335-9430-25aa16cb9062
+		summarizeBy: none
+		sourceColumn: forecast_month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column product_id
+		dataType: int64
+		lineageTag: 8e94c942-c83f-510b-93b7-d9e5ea3daae5
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column warehouse_id
+		dataType: int64
+		lineageTag: ac7ad7e8-df7e-5fcf-b35e-fac3df794de9
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column forecast_qty
+		dataType: int64
+		lineageTag: 8746197b-6f29-5538-96f0-0caf859a6dff
+		summarizeBy: none
+		sourceColumn: forecast_qty
+
+	column on_hand_qty
+		dataType: int64
+		lineageTag: 95b9d124-a0b2-50b6-a501-a5afecb1cafd
+		summarizeBy: none
+		sourceColumn: on_hand_qty
+
+	column safety_stock_qty
+		dataType: int64
+		lineageTag: 60d8cb24-5764-5ecb-aec5-6f979ae53a7b
+		summarizeBy: none
+		sourceColumn: safety_stock_qty
+
+	column open_production_qty
+		dataType: int64
+		lineageTag: b1f9f926-2c39-53f9-88e0-443a7e1f8caa
+		summarizeBy: none
+		sourceColumn: open_production_qty
+
+	column suggested_production_qty
+		dataType: int64
+		lineageTag: 65620f8f-4c59-513a-9b44-0af4eed1989c
+		summarizeBy: none
+		sourceColumn: suggested_production_qty
+
+	partition fact_production_plan = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "supplychain", [CreateNavigationProperties=false]),
+				    Data = Source{[Schema="scm2", Item="fact_production_plan"]}[Data]
+				in
+				    Data
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,14 @@
+{
+  "name": "Supply Chain",
+  "dataColors": [
+    "#0B4F8A",
+    "#E07B39",
+    "#2E8B57",
+    "#8E6BBF",
+    "#C94C4C",
+    "#4BA3C3"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2937",
+  "tableAccent": "#0B4F8A"
+}

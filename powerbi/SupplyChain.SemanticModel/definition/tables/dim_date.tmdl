@@ -1,0 +1,58 @@
+table dim_date
+	lineageTag: 46f67a75-0de5-5942-93e2-048aaa01771c
+	dataCategory: Time
+
+	column date_key
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: d418a9e6-e449-5a9d-967a-5f3f068fe428
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		lineageTag: 96d534ff-1fea-5c42-a4bb-791c65dd7f3e
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: a29f75e7-02b7-5c2a-8058-465a4ed6fef0
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_num
+		dataType: int64
+		lineageTag: 490e7d5b-0495-5d5e-b3c4-a45caab3fa02
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column month_name
+		dataType: string
+		lineageTag: e0b5f0a9-1bff-5bc0-8f3f-10c71e5d4453
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+	column year_month
+		dataType: string
+		lineageTag: e7e67126-71b1-5f93-8de7-57ea89e4d42b
+		summarizeBy: none
+		sourceColumn: year_month
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "supplychain", [CreateNavigationProperties=false]),
+				    Data = Source{[Schema="scm2", Item="dim_date"]}[Data]
+				in
+				    Data
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

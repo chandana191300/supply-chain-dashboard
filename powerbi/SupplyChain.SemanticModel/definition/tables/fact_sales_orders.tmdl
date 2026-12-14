@@ -1,0 +1,339 @@
+table fact_sales_orders
+	lineageTag: aa36e92f-ddcb-5065-aba3-226a89432925
+
+	measure 'Total Sales' = SUMX(fact_sales_orders, fact_sales_orders[qty_shipped] * fact_sales_orders[unit_price])
+		formatString: ₹#,0
+		displayFolder: Sales and Demand
+		lineageTag: 99d94312-398f-5453-abdc-06fd7665eac7
+
+	measure 'Lost Sales' = SUMX(fact_sales_orders, (fact_sales_orders[qty_ordered] - fact_sales_orders[qty_shipped]) * fact_sales_orders[unit_price])
+		formatString: ₹#,0
+		displayFolder: Sales and Demand
+		lineageTag: ec8775b4-46aa-5295-835b-856f56a42e10
+
+	measure 'Units Ordered' = SUM(fact_sales_orders[qty_ordered])
+		formatString: #,0
+		displayFolder: Sales and Demand
+		lineageTag: 6aa024fc-b1b3-5381-a8b2-56ca836328c0
+
+	measure 'Units Shipped' = SUM(fact_sales_orders[qty_shipped])
+		formatString: #,0
+		displayFolder: Sales and Demand
+		lineageTag: 7412ffd2-2ca7-5ddd-b8bd-7b7d47e44da6
+
+	measure 'Order Fulfilment Rate %' = DIVIDE([Units Shipped], [Units Ordered])
+		formatString: 0.0%
+		displayFolder: Sales and Demand
+		lineageTag: 98e9238b-25aa-59ba-8fc5-1b18488d6bc4
+
+	measure 'Demand PY' = VAR LastSale = CALCULATE(MAX(fact_sales_orders[order_date]), REMOVEFILTERS()) RETURN CALCULATE([Units Ordered], SAMEPERIODLASTYEAR(FILTER(VALUES(dim_date[date_key]), dim_date[date_key] <= LastSale)))
+		formatString: #,0
+		displayFolder: Sales and Demand
+		lineageTag: 498708f7-f822-53c3-ad61-07a71c2fac97
+
+	measure 'Demand YoY %' = IF(HASONEVALUE(dim_date[year]), DIVIDE([Units Ordered] - [Demand PY], [Demand PY]))
+		formatString: 0.0%
+		displayFolder: Sales and Demand
+		lineageTag: fe00f6a9-da01-52dc-a82e-cd2cd6d395c4
+
+	measure Shipments = COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date])))
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: 5412cecb-d277-54b9-91c4-c5ccefd50bf9
+
+	measure 'Late Shipments' = COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] > fact_sales_orders[promised_date]))
+		formatString: #,0
+		displayFolder: Delivery
+		lineageTag: f0c02e82-3eb2-518c-baa3-d0aa190bbc38
+
+	measure 'On-Time Delivery %' = DIVIDE(COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] <= fact_sales_orders[promised_date])), [Shipments])
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 58fc6044-2054-5220-8717-8e520416ceef
+
+	measure 'OTIF %' = DIVIDE(COUNTROWS(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] <= fact_sales_orders[promised_date] && fact_sales_orders[qty_shipped] = fact_sales_orders[qty_ordered])), COUNTROWS(fact_sales_orders))
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 6c35eb58-9368-50f6-97c1-3e5e9ea3114d
+
+	measure 'Avg Delay Days (Late Only)' = AVERAGEX(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date]) && fact_sales_orders[delivered_date] > fact_sales_orders[promised_date]), DATEDIFF(fact_sales_orders[promised_date], fact_sales_orders[delivered_date], DAY))
+		formatString: #,0.0
+		displayFolder: Delivery
+		lineageTag: 6c7e4c43-4475-5c15-a1fd-f0e62782d14e
+
+	measure 'Freight per Case' = DIVIDE(SUM(fact_sales_orders[freight_cost]), [Units Shipped])
+		formatString: ₹#,0.00
+		displayFolder: Delivery
+		lineageTag: eca17343-1089-5ef5-aa54-f8d21b21848f
+
+	measure 'Inventory Level (Cases)' = CALCULATE(SUM(fact_inventory_daily[on_hand_qty]), LASTDATE(fact_inventory_daily[snapshot_date]))
+		formatString: #,0
+		displayFolder: Inventory
+		lineageTag: ab7ad379-979e-5617-96cb-157b19a92672
+
+	measure 'Inventory Value' = CALCULATE(SUM(fact_inventory_daily[inventory_value]), LASTDATE(fact_inventory_daily[snapshot_date]))
+		formatString: ₹#,0
+		displayFolder: Inventory
+		lineageTag: 0b007a0d-c9bb-562c-bec6-b6615f7633bc
+
+	measure 'Safety Stock (Cases)' = CALCULATE(SUM(fact_inventory_daily[safety_stock_qty]), LASTDATE(fact_inventory_daily[snapshot_date]))
+		formatString: #,0
+		displayFolder: Inventory
+		lineageTag: 3051f7ce-090d-5e45-aa1f-b307bb0de5a2
+
+	measure 'Days of Cover' = DIVIDE([Inventory Level (Cases)], CALCULATE(SUM(fact_inventory_daily[avg_daily_demand_28d]), LASTDATE(fact_inventory_daily[snapshot_date])))
+		formatString: #,0.0
+		displayFolder: Inventory
+		lineageTag: 59f77e83-c037-5593-b378-534ca0b953e5
+
+	measure 'Stockout Rate %' = DIVIDE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] = 0)) + 0, COUNTROWS(fact_inventory_daily))
+		formatString: 0.0%
+		displayFolder: Inventory
+		lineageTag: 50fa499a-a18d-5a4d-b687-6910e8e7e0a5
+
+	measure 'Stockout Locations' = CALCULATE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] = 0)), LASTDATE(fact_inventory_daily[snapshot_date])) + 0
+		formatString: #,0
+		displayFolder: Inventory
+		lineageTag: e9599acc-903f-57e8-93de-d880f3b44e8a
+
+	measure 'Low Stock Locations' = CALCULATE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] > 0 && fact_inventory_daily[on_hand_qty] <= fact_inventory_daily[safety_stock_qty])), LASTDATE(fact_inventory_daily[snapshot_date])) + 0
+		formatString: #,0
+		displayFolder: Inventory
+		lineageTag: 025ace3f-ec36-530f-b3d3-a43ed3c3505c
+
+	measure 'Excess Stock Locations' = CALCULATE(COUNTROWS(FILTER(fact_inventory_daily, fact_inventory_daily[on_hand_qty] > fact_inventory_daily[safety_stock_qty] && fact_inventory_daily[on_hand_qty] > 20 * fact_inventory_daily[avg_daily_demand_28d])), LASTDATE(fact_inventory_daily[snapshot_date])) + 0
+		formatString: #,0
+		displayFolder: Inventory
+		lineageTag: 66371bb4-be5b-5e00-b19d-68d5ecf12818
+
+	measure 'Planned Production' = CALCULATE(SUM(fact_production[planned_qty]), FILTER(fact_production, NOT ISBLANK(fact_production[actual_qty])))
+		formatString: #,0
+		displayFolder: Production
+		lineageTag: 1d773962-a8bc-5558-ba09-a455e4e4d76c
+
+	measure 'Actual Production' = SUM(fact_production[actual_qty])
+		formatString: #,0
+		displayFolder: Production
+		lineageTag: 1264769a-df91-522b-ba17-e21c01ba29d5
+
+	measure 'Production Variance' = [Actual Production] - [Planned Production]
+		formatString: #,0
+		displayFolder: Production
+		lineageTag: a261e6c8-20b3-5218-9208-0d85516542a3
+
+	measure 'Production Variance %' = DIVIDE([Production Variance], [Planned Production])
+		formatString: 0.0%
+		displayFolder: Production
+		lineageTag: 55a1cac2-f770-5a84-a0ed-900448ab5df0
+
+	measure 'Production Attainment %' = DIVIDE([Actual Production], [Planned Production])
+		formatString: 0.0%
+		displayFolder: Production
+		lineageTag: 23e54328-1740-5b65-b040-0bbb2f575b85
+
+	measure 'Forecast Demand' = SUM(fact_forecast[forecast_qty])
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 9bef7b68-7b91-5a66-97de-62ca8e5823fc
+
+	measure 'Plan Forecast (Nov)' = SUM(fact_production_plan[forecast_qty])
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: a022fa8e-7c4f-56ce-9924-2794814df531
+
+	measure 'Plan Stock on Hand' = SUM(fact_production_plan[on_hand_qty])
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: a0c02f4a-50df-5463-ae40-2b475059bf59
+
+	measure 'Plan Open Production' = SUM(fact_production_plan[open_production_qty])
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 20bb1360-1179-5b41-ad85-ac40f3ac61fb
+
+	measure 'Suggested Production (Nov)' = SUM(fact_production_plan[suggested_production_qty])
+		formatString: #,0
+		displayFolder: Planning
+		lineageTag: 48c7959d-7c2c-5ba5-93e5-21fe97192974
+
+	measure 'Avg Delivery Days' = AVERAGEX(FILTER(fact_sales_orders, NOT ISBLANK(fact_sales_orders[delivered_date])), DATEDIFF(fact_sales_orders[order_date], fact_sales_orders[delivered_date], DAY))
+		formatString: #,0.00
+		displayFolder: Delivery
+		lineageTag: 6122b5a7-de39-553b-a666-fb3ba4317cbb
+
+	measure 'Late Delivery Rate %' = DIVIDE([Late Shipments], [Shipments])
+		formatString: 0.0%
+		displayFolder: Delivery
+		lineageTag: 1156a543-8bef-5262-ae86-d3338011be74
+
+	measure 'Cover Ratio' = DIVIDE([Inventory Level (Cases)], [Safety Stock (Cases)])
+		formatString: 0.00
+		displayFolder: Inventory
+		lineageTag: 43f07c7e-e71c-5d25-bf57-e717a74c6f31
+
+	measure 'Cover Level' = IF(NOT ISBLANK([Cover Ratio]), VAR n = MIN(8, ROUND([Cover Ratio] * 3, 0)) RETURN REPT("■", n) & REPT("□", 8 - n))
+		displayFolder: Inventory
+		lineageTag: cbdcb319-d547-5728-8acd-b2a9f301d1ba
+
+	measure 'Stock Status' = IF(NOT ISBLANK([Inventory Level (Cases)]), IF([Stockout Locations] > 0, "🔴 CRIT", IF([Low Stock Locations] > 0, "🟡 LOW", "🟢 OK")))
+		displayFolder: Inventory
+		lineageTag: f9436726-f387-553d-8936-eacbbaafd114
+
+	measure 'OTIF MoM' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 2db653e0-fb1e-5d2a-8e3c-3c8dee8810f4
+
+	measure 'OTIF YoY' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([OTIF %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 685203ed-daab-53e8-965a-441e5696c185
+
+	measure 'Fulfilment MoM' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 18bd9bcd-5306-5b93-af8a-f17cc997e941
+
+	measure 'Fulfilment YoY' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Order Fulfilment Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: a6f0ed32-ec42-53eb-9d05-6b8ba80fc2f2
+
+	measure 'Delivery Days MoM' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 1, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " days " & IF(Diff * -1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 43d70e92-2ec4-5cbe-9b18-ddb316f1d6e4
+
+	measure 'Delivery Days YoY' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Avg Delivery Days], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 1, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " days " & IF(Diff * -1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 787815de-190c-5a53-b0f3-35c26bc48a43
+
+	measure 'Stockout MoM' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * -1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 5674c392-23a3-54e7-9878-eb70923cf288
+
+	measure 'Stockout YoY' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Stockout Rate %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * -1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 8e6aebd4-7057-5f0e-a4af-7bee34f5e26c
+
+	measure 'Attainment MoM' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -2) + 1, EOMONTH(A, -1))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs prior month: n/a", "vs prior month: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 485e5ef2-40e9-5702-9351-c731627e1259
+
+	measure 'Attainment YoY' = VAR A = CALCULATE(MAX(fact_sales_orders[order_date])) VAR Cur = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -1) + 1, EOMONTH(A, 0))) VAR Prev = CALCULATE([Production Attainment %], DATESBETWEEN(dim_date[date_key], EOMONTH(A, -13) + 1, EOMONTH(A, -12))) VAR Diff = ROUND((Cur - Prev) * 100, 2) RETURN IF(ISBLANK(Cur) || ISBLANK(Prev), "vs last year: n/a", "vs last year: " & IF(Diff = 0, "no change", IF(Diff > 0, "▲ ", "▼ ") & FORMAT(ABS(Diff), "0.00") & " pts " & IF(Diff * 1 > 0, "🟢", "🔴")))
+		displayFolder: Comparisons
+		lineageTag: 5115edc0-a100-5882-a8d6-4e53cfbfc662
+
+	column order_line_id
+		dataType: int64
+		lineageTag: 6f804e56-460d-50c0-abc3-1956686b5787
+		summarizeBy: none
+		sourceColumn: order_line_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: dd557ff5-f01e-55f4-a669-fe9695466459
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column product_id
+		dataType: int64
+		lineageTag: e3b52752-eeda-5f19-b0ce-ff446504ce2f
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column warehouse_id
+		dataType: int64
+		lineageTag: 1a37369a-3057-593a-a999-51f7773b199f
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+	column customer_id
+		dataType: int64
+		lineageTag: f68eb9f9-baf9-526a-b6a8-dbed261a9129
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column qty_ordered
+		dataType: int64
+		lineageTag: 63a278c3-686a-56fe-bd69-8fffad678cea
+		summarizeBy: none
+		sourceColumn: qty_ordered
+
+	column qty_shipped
+		dataType: int64
+		lineageTag: 6da8d443-d3c4-5900-a754-6278f874b8d9
+		summarizeBy: none
+		sourceColumn: qty_shipped
+
+	column unit_price
+		dataType: double
+		lineageTag: 87f92bf7-648a-50d3-ab12-2ba5a0411929
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit_cost
+		dataType: double
+		lineageTag: 48f8d3d6-6958-5075-96b1-16ded7f8d489
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ship_mode
+		dataType: string
+		lineageTag: adfd7be9-fd5a-51e8-a5e3-240687a433e0
+		summarizeBy: none
+		sourceColumn: ship_mode
+
+	column promised_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 9690ebd9-f22a-5b2d-a6c8-25deff980e76
+		summarizeBy: none
+		sourceColumn: promised_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column delivered_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 162577a4-e4cf-5c36-ad5d-3fa11a26a181
+		summarizeBy: none
+		sourceColumn: delivered_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column delay_reason
+		dataType: string
+		lineageTag: 5061f924-0b39-522a-a3e3-287a1099b097
+		summarizeBy: none
+		sourceColumn: delay_reason
+
+	column freight_cost
+		dataType: double
+		lineageTag: 1e1a3c20-c629-5d49-82ba-aaf9e9edad2e
+		summarizeBy: sum
+		sourceColumn: freight_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_sales_orders = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "supplychain", [CreateNavigationProperties=false]),
+				    Data = Source{[Schema="scm2", Item="fact_sales_orders"]}[Data]
+				in
+				    Data
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

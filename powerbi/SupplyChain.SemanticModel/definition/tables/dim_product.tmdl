@@ -1,0 +1,66 @@
+table dim_product
+	lineageTag: 308e530e-2769-53fd-8714-e75436f9eaf0
+
+	column product_id
+		dataType: int64
+		lineageTag: fcc50369-be60-5e72-a517-14fb53fd95ad
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		lineageTag: 072f1cf3-be4f-56a8-aada-34200bc75d1a
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column brand_line
+		dataType: string
+		lineageTag: 23053015-443d-5cad-82a0-e12bdb2e0013
+		summarizeBy: none
+		sourceColumn: brand_line
+
+	column category
+		dataType: string
+		lineageTag: eba76043-4267-5d70-9ee8-7e40e8bad9c4
+		summarizeBy: none
+		sourceColumn: category
+
+	column pack_size
+		dataType: string
+		lineageTag: 4924ad6c-5d4c-57bd-b211-bf967764ec7a
+		summarizeBy: none
+		sourceColumn: pack_size
+
+	column unit_cost
+		dataType: double
+		lineageTag: 71d983d0-4a38-55ca-8384-b7e8af1c1241
+		summarizeBy: sum
+		sourceColumn: unit_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit_price
+		dataType: double
+		lineageTag: a9fde6f3-6665-5afe-a5c5-7f168033732b
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "supplychain", [CreateNavigationProperties=false]),
+				    Data = Source{[Schema="scm2", Item="dim_product"]}[Data]
+				in
+				    Data
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
